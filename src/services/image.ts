@@ -1,7 +1,27 @@
 /** Utilidades de imagen basadas en canvas (todo corre en el navegador). */
 
+const HEIC_BRANDS = ['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1']
+
+/** Detects HEIC/HEIF by its ISO-BMFF "ftyp" brand (iPhone photos), regardless of MIME type or extension. */
+export async function isHeicBlob(blob: Blob): Promise<boolean> {
+  const head = new Uint8Array(await blob.slice(0, 12).arrayBuffer())
+  if (head.length < 12) return false
+  const ascii = (from: number, to: number) => String.fromCharCode(...head.subarray(from, to))
+  return ascii(4, 8) === 'ftyp' && HEIC_BRANDS.includes(ascii(8, 12))
+}
+
+/**
+ * Decodes any supported image into a bitmap. Chrome and Firefox cannot decode HEIC natively,
+ * so HEIC files fall back to a WASM decoder that is only downloaded when needed.
+ */
 export async function loadBitmap(blob: Blob): Promise<ImageBitmap> {
-  return createImageBitmap(blob, { imageOrientation: 'from-image' })
+  try {
+    return await createImageBitmap(blob, { imageOrientation: 'from-image' })
+  } catch (err) {
+    if (!(await isHeicBlob(blob))) throw err
+    const { heicTo } = await import('heic-to')
+    return heicTo({ blob, type: 'bitmap', options: { imageOrientation: 'from-image' } })
+  }
 }
 
 export function toCanvas(src: CanvasImageSource, w: number, h: number): HTMLCanvasElement {

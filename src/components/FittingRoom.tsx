@@ -104,7 +104,7 @@ export function FittingRoom() {
           <input
             ref={photoInput}
             type="file"
-            accept="image/*"
+            accept="image/*,.heic,.heif"
             hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void onBodyPhoto(f); e.target.value = '' }}
           />
