@@ -1,6 +1,7 @@
 import type Konva from 'konva'
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { Image as KImage, Layer, Rect, Stage, Text, Transformer } from 'react-konva'
+import { itemKey } from '../domain/placement'
 import useImage from 'use-image'
 import type { Garment, PlacedItem } from '../domain/types'
 import { useObjectUrl } from '../hooks/useObjectUrl'
@@ -16,7 +17,7 @@ interface Props {
   items: PlacedItem[]
   garments: Garment[]
   selected?: string
-  onSelect: (garmentId: string | undefined) => void
+  onSelect: (key: string | undefined) => void
   onChange: (item: PlacedItem) => void
 }
 
@@ -85,7 +86,10 @@ export const TryOnCanvas = forwardRef<TryOnCanvasHandle, Props>(function TryOnCa
       >
         <Layer>
           {bodyImg && bodyPhoto ? (
-            <KImage image={bodyImg} width={W} height={H} name="body" />
+            <>
+              <Rect width={W} height={H} fill="#eceaf2" name="body" />
+              <KImage image={bodyImg} width={W} height={H} name="body" />
+            </>
           ) : (
             <>
               <Rect width={W} height={H} fill="#eceaf2" name="body" />
@@ -103,7 +107,7 @@ export const TryOnCanvas = forwardRef<TryOnCanvasHandle, Props>(function TryOnCa
           {items.map((it) => {
             const g = byId.get(it.garmentId)
             return g ? (
-              <GarmentNode key={it.garmentId} item={it} garment={g} W={W} H={H} onSelect={() => onSelect(it.garmentId)} onChange={onChange} onLoaded={() => setLoadedCount((n) => n + 1)} />
+              <GarmentNode key={itemKey(it)} item={it} garment={g} W={W} H={H} onSelect={() => onSelect(itemKey(it))} onChange={onChange} onLoaded={() => setLoadedCount((n) => n + 1)} />
             ) : null
           })}
           <Transformer
@@ -140,7 +144,7 @@ function GarmentNode({ item, garment, W, H, onSelect, onChange, onLoaded }: {
   if (!img) return null
   return (
     <KImage
-      id={`g-${item.garmentId}`}
+      id={`g-${itemKey(item)}`}
       image={img}
       x={item.x * W}
       y={item.y * H}

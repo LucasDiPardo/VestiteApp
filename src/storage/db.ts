@@ -54,6 +54,8 @@ export const outfitRepo = {
 
 export interface BodyPhoto {
   image: Blob
+  /** Photo before background removal, kept so it can be restored. */
+  original?: Blob
   width: number
   height: number
 }

@@ -93,6 +93,7 @@ figcaption { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
 .picker { border-right: 1px solid var(--border); display: flex; flex-direction: column; }
 .controls { border-left: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 20px; }
 .controls h4 { margin-bottom: 8px; font-size: 14px; }
+.progress.inline { position: static; margin-top: 6px; }
 .rotate-row { justify-content: center; margin-top: 6px; }
 .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .picker-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); }

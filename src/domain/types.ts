@@ -29,6 +29,8 @@ export interface Garment {
 /** Una prenda colocada sobre la foto. Coordenadas normalizadas (0..1) respecto de la foto de cuerpo. */
 export interface PlacedItem {
   garmentId: string
+  /** Distinguishes copies of the same garment (e.g. left and right shoe). Older items lack it. */
+  uid?: string
   /** Centro de la prenda, en fracción del ancho/alto de la foto. */
   x: number
   y: number
