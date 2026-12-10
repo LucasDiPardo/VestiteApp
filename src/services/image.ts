@@ -49,6 +49,21 @@ export async function downscale(blob: Blob, maxSide = 1600, type = 'image/jpeg')
   return { blob: await canvasToBlob(c, type, 0.9), width: w, height: h }
 }
 
+/** Rotates an image 90° clockwise (1) or counterclockwise (-1), keeping its format. */
+export async function rotate90(blob: Blob, dir: 1 | -1): Promise<{ blob: Blob; width: number; height: number }> {
+  const bmp = await loadBitmap(blob)
+  const c = document.createElement('canvas')
+  c.width = bmp.height
+  c.height = bmp.width
+  const ctx = c.getContext('2d')!
+  ctx.translate(c.width / 2, c.height / 2)
+  ctx.rotate((dir * Math.PI) / 2)
+  ctx.drawImage(bmp, -bmp.width / 2, -bmp.height / 2)
+  bmp.close()
+  const type = blob.type === 'image/png' ? 'image/png' : 'image/jpeg'
+  return { blob: await canvasToBlob(c, type, 0.92), width: c.width, height: c.height }
+}
+
 /** Recorta los márgenes transparentes de un PNG. */
 export async function trimTransparent(blob: Blob, alphaThreshold = 12): Promise<{ blob: Blob; width: number; height: number }> {
   const bmp = await loadBitmap(blob)

@@ -5,7 +5,7 @@ import type { CategoryId, StyleId } from '../domain/types'
 import { useObjectUrl } from '../hooks/useObjectUrl'
 import { REMOVERS } from '../services/backgroundRemoval'
 import { colorName, dominantColor } from '../services/color'
-import { downscale, trimTransparent } from '../services/image'
+import { downscale, rotate90, trimTransparent } from '../services/image'
 import { useWardrobe } from '../state/WardrobeContext'
 
 interface Props {
@@ -73,6 +73,18 @@ export function AddGarmentDialog({ file, initialCategory, onClose }: Props) {
     onClose()
   }
 
+  /** Rotates the original and, if already processed, the cut-out too, so no reprocessing is needed. */
+  async function rotate(dir: 1 | -1) {
+    if (!source) return
+    try {
+      const [src, res] = await Promise.all([rotate90(source, dir), result && rotate90(result.blob, dir)])
+      setSource(src.blob)
+      if (result && res) setResult({ ...res, color: result.color })
+    } catch {
+      setError('No se pudo girar la imagen.')
+    }
+  }
+
   const toggleStyle = (s: StyleId) =>
     setStyles((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]))
 
@@ -89,6 +101,10 @@ export function AddGarmentDialog({ file, initialCategory, onClose }: Props) {
             <figure>
               <figcaption>Original</figcaption>
               <div className="preview">{sourceUrl && <img src={sourceUrl} alt="original" />}</div>
+              <div className="row rotate-row">
+                <button className="btn small" disabled={!source || !!progress} onClick={() => rotate(-1)} title="Girar a la izquierda">↺ Girar</button>
+                <button className="btn small" disabled={!source || !!progress} onClick={() => rotate(1)} title="Girar a la derecha">Girar ↻</button>
+              </div>
             </figure>
             <figure>
               <figcaption>Sin fondo</figcaption>

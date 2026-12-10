@@ -3,7 +3,7 @@ import { CATEGORY_BY_ID } from '../domain/categories'
 import { newId } from '../domain/id'
 import { wear } from '../domain/placement'
 import type { Garment, PlacedItem } from '../domain/types'
-import { downscale } from '../services/image'
+import { downscale, rotate90 } from '../services/image'
 import { useWardrobe } from '../state/WardrobeContext'
 import { TryOnCanvas, type TryOnCanvasHandle } from './TryOnCanvas'
 import { WardrobePicker } from './WardrobePicker'
@@ -69,6 +69,12 @@ export function FittingRoom() {
     await setBodyPhoto({ image: r.blob, width: r.width, height: r.height })
   }
 
+  async function rotateBodyPhoto(dir: 1 | -1) {
+    if (!bodyPhoto) return
+    const r = await rotate90(bodyPhoto.image, dir)
+    await setBodyPhoto({ image: r.blob, width: r.width, height: r.height })
+  }
+
   async function save() {
     if (!current.length) return
     const name = prompt('Nombre del outfit', suggestName(current, garments))
@@ -108,6 +114,12 @@ export function FittingRoom() {
             hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void onBodyPhoto(f); e.target.value = '' }}
           />
+          {bodyPhoto && (
+            <div className="row rotate-row">
+              <button className="btn small" onClick={() => void rotateBodyPhoto(-1)} title="Girar a la izquierda">↺ Girar</button>
+              <button className="btn small" onClick={() => void rotateBodyPhoto(1)} title="Girar a la derecha">Girar ↻</button>
+            </div>
+          )}
           <p className="muted small">De frente, parado, brazos un poco separados del cuerpo y fondo liso.</p>
         </section>
 
@@ -120,6 +132,8 @@ export function FittingRoom() {
                 <button className="btn small" onClick={() => move(1)}>Traer adelante</button>
                 <button className="btn small" onClick={() => move(-1)}>Mandar atrás</button>
                 <button className="btn small" onClick={() => patchSelected((p) => ({ ...p, flipped: !p.flipped }))}>Espejar</button>
+                <button className="btn small" onClick={() => patchSelected((p) => ({ ...p, rotation: p.rotation - 15 }))}>↺ Girar 15°</button>
+                <button className="btn small" onClick={() => patchSelected((p) => ({ ...p, rotation: p.rotation + 15 }))}>Girar 15° ↻</button>
                 <button className="btn small" onClick={() => patchSelected((p) => ({ ...p, rotation: 0 }))}>Enderezar</button>
                 <button className="btn small" onClick={() => {
                   const g = selectedGarment
